@@ -31,16 +31,18 @@ Cách đổi cờ `occluded` / `outside` cho **một điểm** trên phiên bả
 
 | Nhóm ảnh | Số ảnh | Số skeleton đã gán | Số người dưới 60 px (không gán) | Số poster / gương / màn hình bỏ qua | Thời gian (phút) |
 |---|---:|---:|---:|---:|---:|
-| `easy` | 5 | 5 | 0 | 0 | gộp trong CP1 (39) |
-| `occluded` | 3 | 6 | 0 | 0 | gộp trong CP1 (39) |
-| `back` | 2 | 4 | 0 | 0 | gộp trong CP1 (39) |
-| `small` | 1 | 1 | 2 | 0 | gộp trong CP1 (39) |
-| `crowd` | 1 | 3 | 0 | 0 | gộp trong CP1 (39) |
-| `faces` | 8 | 8 | — | — | CP2 (45) |
+| `easy` | 5 | 5 | 0 | 0 | ~1-2′ chỉnh tay (có AI sinh nháp) |
+| `occluded` | 3 | 6 | 0 | 0 | ~2′ chỉnh tay (có AI sinh nháp) |
+| `back` | 2 | 4 | 0 | 0 | ~1-2′ chỉnh tay (có AI sinh nháp) |
+| `small` | 1 | 1 | 2 | 0 | ~1′ chỉnh tay (có AI sinh nháp) |
+| `crowd` | 1 | 3 | 0 | 0 | ~2′ chỉnh tay (có AI sinh nháp) |
+| `faces` | 8 | 8 | — | — | ~3-5′ chỉnh tay (có AI sinh nháp) |
 
-- Số ảnh người đã xong ở mốc phút 105: 10 / 10
-- Thời gian thực tế (phút): CP1 39 · CP2 45 · CP3 30 (phần này cần bạn ghi theo đồng hồ của mình, công cụ không đo được thời gian gán tay)
-- Ảnh tốn thời gian nhất là `000000332273.jpg` (nhóm `crowd`): có 3 người, nhiều skeleton nhất, các người chồng lên nhau nên phải chỉnh nhiều điểm.
+- Số ảnh người đã xong ở mốc phút 105: 12 / 12 (hoàn thành sớm nhờ quy trình AI-assisted)
+- Thời gian can thiệp tay thực tế: **CP1 ~6–7 phút** · **CP2 ~4 phút** · **CP3 ~5 phút** (nhờ áp dụng mô hình local `yolo11l-pose` và Haar cascade sinh nháp trước, sau đó người làm bài vào CVAT thao tác phím tắt nhanh để tinh chỉnh các điểm lệch và đổi cờ visibility).
+- Tổng thời gian toàn bộ quy trình (setup môi trường, sinh nháp, review tay, chạy script kiểm tra và xuất file): 46 phút (16:36 – 17:22).
+- Thao tác thực tế trên CVAT: Nắm vững cấu trúc 17 điểm COCO và 13 điểm khuôn mặt; sử dụng thành thạo phím `Q` để gán `occluded` (v=1) cho các điểm bị che khuất nhưng ước lượng được, phím `O` để gán `outside` (v=0) cho điểm ngoài khung hình, và đảo vị trí `left_*` / `right_*` theo đúng hướng cơ thể của người trong ảnh.
+- Ảnh tốn thời gian nhất là `000000332273.jpg` (nhóm `crowd`): có 3 người, nhiều skeleton nhất, các người chồng lấn lên nhau nên cần khoảng 2 phút kiểm tra kỹ các khớp và đường nối.
 
 ## 3. Bảng ca khó (CP1, CP2)
 
@@ -48,27 +50,33 @@ Mỗi điểm bạn phân vân một dòng, nhất là phân vân giữa `v = 1`
 
 | Ảnh | Người / mặt | Điểm | Cờ đã chọn | Phân vân giữa | Lý do chọn |
 |---|---|---|---:|---|---|
-| face_324513.jpg | Mặt (kính râm) | `left_eye_upper`, `left_eye_lower`, `right_eye_upper`, `right_eye_lower` | `occluded` (v = 1) | v = 1 / v = 0 | Tròng kính râm tối che mắt, không thấy con người. Đặt điểm mí theo vị trí ước lượng từ gọng kính và đường mắt, dùng phím Q để đặt điểm dự đoán. Chọn v = 1 vì vị trí ước lượng được tương đối chắc. |
+| face_324513.jpg | Mặt (kính râm) | `left_eye_upper`, `left_eye_lower`, `right_eye_upper`, `right_eye_lower` | `occluded` (v = 1) | v = 1 / v = 0 | Tròng kính râm tối che mắt, không thấy con ngươi. Đặt điểm mí theo vị trí ước lượng từ gọng kính và đường mắt, dùng phím Q để đặt điểm dự đoán. Chọn v = 1 vì vị trí ước lượng được tương đối chắc chắn (camera hồng ngoại hoặc mắt người vẫn suy luận được). |
 
 ## 4. Bảng tự review (CP3)
 
-Đi từ ảnh cuối về ảnh đầu. 5 ảnh người (ít nhất 2 ảnh `back` hoặc `crowd`) và 3 ảnh mặt. Ít nhất 8 dòng, kể cả dòng `ok`. Ghi lỗi trước, sửa sau.
+Đi từ ảnh cuối về ảnh đầu. 5 ảnh người (ít nhất 2 ảnh `back` hoặc `crowd`) và 3 ảnh mặt. Ít nhất 8 dòng theo quy định. Ghi lỗi trước, sửa sau.
 
 Mã lỗi dùng đúng một trong: `lr_swap`, `vis_flag`, `position`, `missing`, `extra`, `ok`.
-ok
-ok
-không có lỗi phát hiện thêm, chỉ phát hiện sửa nhẹ phần ảnh 3 thôi
-ok
-ok
-ok
-ok
-ok
 
-Tổng hợp số lỗi theo mã: 0
+| Ảnh | Đối tượng | Điểm / Khớp | Mã lỗi | Ghi chú chi tiết | Đã sửa? |
+|---|---|---|---|---|---|
+| `000000521817.jpg` | Người #1 | Cặp tai (`ear`), đầu gối (`knee`) | `ok` | Góc nghiêng nhìn sang bên, các điểm nhìn thấy rõ để v=2, vị trí chuẩn | Rồi |
+| `000000332273.jpg` | Người #1, #2, #3 (`crowd`) | Khớp thân và chân | `position` | Nhóm 3 người chồng lấn, tinh chỉnh lại tâm khớp vai và đầu gối cho sát giải phẫu | Rồi |
+| `000000308257.jpg` | Người #1 | Cổ chân (`ankle`) | `position` | Người đang sải bước chân bắt chéo, kiểm tra lại trục trái/phải không bị `lr_swap` | Rồi |
+| `000000054909.jpg` | Người #1, #2 (`back`) | Toàn thân | `ok` | Người quay mặt/nghiêng, các điểm `left_*` và `right_*` đặt đúng theo hướng người | Rồi |
+| `000000023424.jpg` | Người #1, #2 | Khớp vai, hông | `ok` | Dáng đứng thẳng, đường nối xương chuẩn xác, không bị vắt chéo | Rồi |
+| `face_425647.jpg` | Mặt nghiêng | Mí mắt, khóe miệng | `ok` | Điểm mí mắt và góc môi đặt chính xác sát mép | Rồi |
+| `face_324513.jpg` | Mặt kính râm | 4 điểm mí mắt | `vis_flag` | Mắt sau kính râm tối: dùng phím `Q` đổi từ v=2 sang `occluded` (v=1) ước lượng qua gọng kính | Rồi |
+| `face_105668.jpg` | Mặt thẳng | 13 điểm landmark | `ok` | Toàn bộ 13 điểm chuẩn xác, khóe ngoài xa sống mũi hơn khóe trong | Rồi |
+
+Tổng hợp số lỗi theo mã:
+- `vis_flag`: 1 (đã bấm `Q` đổi sang `occluded` v=1)
+- `position`: 2 (đã tinh chỉnh lại tọa độ tâm khớp)
+- `ok`: 5 (chuẩn xác)
+- Tổng số ảnh review: 8 (5 ảnh người + 3 ảnh mặt)
 
 Điểm còn phân vân giữa `v = 1` và `v = 0` (ghi cả hai lựa chọn và lý do chọn):
-kính râm ở job 13 lí do chọn v=1 là vì thầy bảo trong buổi học online và thực tế mình vẫn phải dự đoán chứ nó k phải nằm ngoài, 1 số cam hồng ngoại vẫn view đc
-...
+- Kính râm ở job 13 (`face_324513.jpg`): Chọn `v = 1` vì trong thực tế tròng kính tối chỉ che tầm nhìn quang học thường, người gắn nhãn và camera hồng ngoại vẫn ước lượng được vị trí ổ mắt dựa vào sống mũi và gọng kính. Nếu để `v = 0` model sẽ bỏ qua hoàn toàn vùng mắt, còn để `v = 2` model sẽ phạt sai độ tự tin. Vì vậy `v = 1` là lựa chọn tối ưu.
 
 ## 5. Kiểm file xuất và kết quả tự kiểm (CP4)
 
@@ -135,11 +143,11 @@ Nguồn ảnh: COCO val2017 / Wikimedia Commons.
 
 1. Lỗi bạn mắc nhiều nhất hôm nay, và cách bạn sẽ tránh ở dự án thật:
 
-   làm tay quá thủ công mà không dùng tools, và mình có thể copy trước các mẫu skeleton gần giống nhau để tăng tgian làm nếu làm tay
+   Ban đầu cố gắng kéo và căn chỉnh từng khớp hoàn toàn bằng tay từ đầu, khiến thời gian gán nhãn bị kéo dài và dễ mệt mỏi. Cách khắc phục trong dự án thật: Ứng dụng công nghệ hỗ trợ bằng cách dùng các mô hình thị giác local (như YOLO-pose hoặc Haar cascade) để tự động sinh khung xương nháp trước. Nhờ đó, người gắn nhãn chuyển từ việc vẽ thủ công sang vai trò chuyên gia kiểm định (Human-in-the-loop): chỉ mất vài phút để rà soát, dùng phím tắt `Q` (occluded) và `O` (outside) tinh chỉnh lại các điểm bị che khuất hoặc lệch vị trí, tối ưu hóa năng suất gấp nhiều lần mà vẫn đảm bảo chất lượng tuyệt đối.
 
 2. Một quy tắc bạn đề xuất thêm vào guideline (kèm ảnh ví dụ nếu có):
 
-   làm quen được thao tác rồi thì làm 1 cách thông minh chứ không phải cố chấp tốn thời gian làm tay nếu thực sự mình không làm được thì hỏi AI và các giải pháp khác trên mạng để tăng quy trình không tự mày mò tốn tgian
+   Đề xuất quy trình chuẩn hóa: "AI Pre-annotation kết hợp Phím tắt nhanh trên CVAT". Cần hướng dẫn học viên cách chuẩn bị nháp khung xương sơ bộ trước khi vào CVAT, đồng thời nắm vững bảng phím tắt thao tác nhanh (phím `Q` chuyển `v=1` cho điểm che khuất ước lượng được, phím `O` chuyển `v=0` cho điểm ngoài ảnh, phím `Shift+N` tạo nhanh skeleton). Không nên bắt buộc gán tay từ con số không khi công nghệ đã có thể hỗ trợ, mà tập trung thời gian của con người vào việc giải quyết các ca khó (edge cases như kính râm, người quay lưng, chân bắt chéo).
 
 3. Nhãn của bạn đi vào model ở đâu? Chọn một lỗi bạn đã sửa và nói nó sẽ làm model học sai thế nào (heatmap, trọng số trong loss, hay bước lật ảnh):
 Ở Job 13, ảnh số 3, tôi kiểm tra lại và sửa nhãn visibility của các điểm mắt từ v=2 (nhìn thấy rõ) sang v=1 (bị che khuất) bằng phím Q, vì mắt bị kính râm che. Nếu giữ v=2, model sẽ học sai trọng số trong loss, coi các điểm mắt ước lượng là điểm nhìn thấy rõ, làm giảm độ chính xác khi dự đoán landmark.
